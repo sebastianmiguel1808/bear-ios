@@ -388,6 +388,14 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
     // Preset OpenGL libname
     const char *glLibName = getenv("AMETHYST_RENDERER");
     if (glLibName) {
+        // Bear: Zink (libOSMesa) presenta con CALayer y su superficie
+        // MoltenVK necesita CAMetalLayer: pantalla negra. En Java 25
+        // (26.2) un perfil guardado con Zink se reescribe a MobileGlues.
+        if (!launchJar && requiredJavaVersion >= 25 &&
+            strcmp(glLibName, RENDERER_NAME_VK_ZINK) == 0) {
+            glLibName = RENDERER_NAME_MOBILEGLUES;
+            setenv("AMETHYST_RENDERER", glLibName, 1);
+        }
         if (!strcmp(glLibName, "auto")) {
             // Minecraft versions that require Java 25 can reach texture-buffer
             // paths unsupported by the bundled ANGLE build. Use MobileGlues
